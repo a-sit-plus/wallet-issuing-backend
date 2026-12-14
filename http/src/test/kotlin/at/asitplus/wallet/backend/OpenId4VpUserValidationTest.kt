@@ -1,6 +1,5 @@
 package at.asitplus.wallet.backend
 
-import at.asitplus.catching
 import at.asitplus.openid.AuthenticationRequestParameters
 import at.asitplus.wallet.backend.controller.toUser
 import at.asitplus.wallet.lib.openid.AuthnResponseResult
@@ -29,7 +28,6 @@ class OpenId4VpUserValidationTest {
     }
 
     private fun response(submission: CheckOutcome) = AuthnResponseResult.Success(
-        vpTokenResult = catching { error("Legacy projection must not supply the diagnostic") },
         request = AuthenticationRequestParameters(state = "test-state"),
         validationReport = ValidationReport.protocolResponse(
             ProtocolResponseChecks(

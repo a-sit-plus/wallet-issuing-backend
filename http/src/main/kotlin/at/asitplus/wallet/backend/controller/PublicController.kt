@@ -2,7 +2,6 @@ package at.asitplus.wallet.backend.controller
 
 import at.asitplus.openid.JarRequestParameters
 import at.asitplus.openid.OpenIdConstants
-import at.asitplus.openid.dcql.DCQLClaimsPathPointer
 import at.asitplus.openid.encodeToParameters
 import at.asitplus.wallet.backend.Extensions.appendPath
 import at.asitplus.wallet.backend.Extensions.toResponseEntity
@@ -11,10 +10,10 @@ import at.asitplus.wallet.backend.config.BackendConfigurationProperties
 import at.asitplus.wallet.eupidsdjwt.EuPidSdJwtDataElements.BIRTH_DATE
 import at.asitplus.wallet.eupidsdjwt.EuPidSdJwtDataElements.FAMILY_NAME
 import at.asitplus.wallet.eupidsdjwt.EuPidSdJwtDataElements.GIVEN_NAME
-import at.asitplus.wallet.lib.RequestOptionsCredential
+import at.asitplus.wallet.lib.RequestedCredential
 import at.asitplus.wallet.lib.agent.KeyMaterial
 import at.asitplus.wallet.lib.data.AttributeIndex
-import at.asitplus.wallet.lib.data.ConstantIndex
+import at.asitplus.wallet.lib.data.JsonClaimReference
 import at.asitplus.wallet.lib.openid.ClientIdScheme
 import at.asitplus.wallet.lib.openid.CreationOptions
 import at.asitplus.wallet.lib.openid.CredentialPresentationRequestBuilder
@@ -204,14 +203,13 @@ class PublicController(
         return result.toResponseEntity()
     }
 
-    private fun requestPidSdJwt() = listOf(
-        RequestOptionsCredential(
-            // resolved from remote type metadata, registered at boot
-            credentialScheme = AttributeIndex.resolveSdJwtAttributeType("urn:eudi:pid:1")
-                ?: error("EU PID SD-JWT scheme not resolved"),
-            representation = ConstantIndex.CredentialRepresentation.SD_JWT,
-            attributePaths = setOf(FAMILY_NAME, GIVEN_NAME, BIRTH_DATE).map { DCQLClaimsPathPointer(it) }.toSet(),
-        )
+    private fun requestPidSdJwt() = RequestedCredential.SdJwt(
+        // resolved from remote type metadata, registered at boot
+        AttributeIndex.resolveSdJwtAttributeType("urn:eudi:pid:1")?.sdJwtType
+            ?: error("EU PID SD-JWT scheme not resolved"),
+        JsonClaimReference(FAMILY_NAME),
+        JsonClaimReference(GIVEN_NAME),
+        JsonClaimReference(BIRTH_DATE),
     )
 
     /**

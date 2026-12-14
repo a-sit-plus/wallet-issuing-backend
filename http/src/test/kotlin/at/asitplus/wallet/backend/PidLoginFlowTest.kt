@@ -11,6 +11,7 @@ import at.asitplus.wallet.backend.controller.OpenId4VpUser
 import at.asitplus.wallet.lib.HttpStep
 import at.asitplus.wallet.lib.agent.EphemeralKeyWithoutCert
 import at.asitplus.wallet.lib.agent.HolderAgent
+import at.asitplus.wallet.lib.agent.HolderKeyResolver
 import at.asitplus.wallet.lib.agent.IssuerAgent
 import at.asitplus.wallet.lib.agent.RandomSource
 import at.asitplus.wallet.lib.agent.StatusListAgent
@@ -23,6 +24,9 @@ import at.asitplus.wallet.lib.openid.AuthenticationResponseResult
 import at.asitplus.wallet.lib.openid.AuthorizationResponsePreparationState
 import at.asitplus.wallet.lib.openid.OpenId4VpHolder
 import at.asitplus.wallet.lib.openid.OpenId4VpProtocolClient
+import at.asitplus.wallet.lib.validation.StatusPolicy
+import at.asitplus.wallet.lib.validation.TrustPolicy
+import at.asitplus.wallet.lib.validation.ValidationPolicy
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -34,6 +38,7 @@ import java.nio.file.Files
 import java.util.Base64
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -296,9 +301,9 @@ class PidLoginFlowTest {
 
     private suspend fun holderWithPid(trusted: Boolean = true, expired: Boolean = false, withStatus: Boolean = false): OpenId4VpHolder {
         val holderKey = EphemeralKeyWithoutCert()
-        val holder = HolderAgent(holderKey)
+        val holder = HolderAgent(HolderKeyResolver.single(holderKey))
         val now = Clock.System.now()
-        holder.storeCredential(
+        holder.storeCredentialBoundTo(
             IssuerAgent(
                 keyMaterial = if (trusted) issuer.keyMaterial else EphemeralKeyWithoutCert(),
                 statusListAgent = if (withStatus) StatusListAgent(keyMaterial = statusSigner.keyMaterial, statusListBaseUrl = "https://issuer.example.com/status") else null,
@@ -311,8 +316,16 @@ class PidLoginFlowTest {
                     exp = if (expired) now - 1.days else now + 1.days,
                     subjectPublicKey = holderKey.publicKey,
                 )
-            ).getOrThrow().toStoreCredentialInput()
-        ).getOrThrow()
+            ).getOrThrow().toStoreCredentialInput(),
+            // stores also untrusted, expired and revoked credentials, to test their rejection by the verifier
+            policy = ValidationPolicy(
+                trust = TrustPolicy.IntegrityOnly,
+                status = StatusPolicy.Skip,
+                timeLeeway = 5.minutes,
+                requireTimeliness = false,
+            ),
+            expectedHolderKeys = setOf(holderKey.publicKey),
+        ).getOrThrow().storedEntry.shouldNotBeNull()
         return OpenId4VpHolder(holder = holder, randomSource = RandomSource.Default)
     }
 

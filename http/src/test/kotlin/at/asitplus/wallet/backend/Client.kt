@@ -37,9 +37,11 @@ class Client {
 
     val randomKeyAdapter = EphemeralKeyWithSelfSignedCert()
 
-    val oid4vciClient = OpenId4VciClient(proofCreators = listOf(JwtProofCreator(randomKeyAdapter)))
-
     val oauth2Client = OAuth2Client()
+
+    val oid4vciClient = OpenId4VciClient(
+        proofCreators = listOf(JwtProofCreator(randomKeyAdapter, clientId = oauth2Client.clientId))
+    )
 
 }
 
@@ -63,7 +65,7 @@ suspend fun loadCredential(
     val client = Client()
     val signDpop: SignJwtFun<JsonWebToken> = SignJwt(EphemeralKeyWithoutCert(), JwsHeaderCertOrJwk())
     val state = uuid4().toString()
-    val credentialFormat = client.oid4vciClient
+    val credentialFormat = OpenId4VciClient
         .selectSupportedCredentialFormat(requestOptions, credentialIssuer.metadata)
         .shouldNotBeNull()
     val scope = credentialFormat.scope

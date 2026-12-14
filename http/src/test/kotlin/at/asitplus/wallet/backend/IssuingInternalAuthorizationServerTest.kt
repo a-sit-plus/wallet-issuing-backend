@@ -116,7 +116,7 @@ class IssuingInternalAuthorizationServerTest {
         }
         SdJwtDecoded(
             SdJwtSigned.parseCatching(serializedCredential).getOrThrow()
-        ).reconstructedJsonObject.shouldNotBeNull()
+        ).reconstructedJsonObject
             .keys.shouldContain("issuing_authority")
     }
 
@@ -135,7 +135,7 @@ class IssuingInternalAuthorizationServerTest {
         }
         SdJwtDecoded(
             SdJwtSigned.parseCatching(serializedCredential).getOrThrow()
-        ).reconstructedJsonObject.shouldNotBeNull()
+        ).reconstructedJsonObject
     }
 
     @Test
@@ -153,7 +153,7 @@ class IssuingInternalAuthorizationServerTest {
         }
         SdJwtDecoded(
             SdJwtSigned.parseCatching(serializedCredential).getOrThrow()
-        ).reconstructedJsonObject.shouldNotBeNull()
+        ).reconstructedJsonObject
     }
 
     @Test
@@ -168,7 +168,7 @@ class IssuingInternalAuthorizationServerTest {
             .disclosureDigests.shouldBeNull()
         val claims = SdJwtDecoded(
             SdJwtSigned.parseCatching(serializedCredential).getOrThrow()
-        ).reconstructedJsonObject.shouldNotBeNull()
+        ).reconstructedJsonObject
         claims.apply {
             keys.shouldContain(Ida15BindingClaims.SIGNER_CERTIFICATE)
             keys.shouldContain(Ida15BindingClaims.IDENTITY_TYPE)
@@ -215,7 +215,7 @@ class IssuingInternalAuthorizationServerTest {
         val client = Client()
         val signDpop: SignJwtFun<JsonWebToken> = SignJwt(EphemeralKeyWithoutCert(), JwsHeaderCertOrJwk())
         val state = uuid4().toString()
-        val credentialFormat = client.oid4vciClient
+        val credentialFormat = OpenId4VciClient
             .selectSupportedCredentialFormat(requestOptions, credentialIssuer.metadata)
             .shouldNotBeNull()
         val scope = credentialFormat.scope

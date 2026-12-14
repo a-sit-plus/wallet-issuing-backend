@@ -137,7 +137,7 @@ class CredentialEndpointSerializationTest {
         client: Client,
         signDpop: SignJwtFun<JsonWebToken>,
     ): Pair<TokenResponseParameters, OpenId4VciClient.CredentialRequest.Plain> {
-        val credentialFormat = client.oid4vciClient
+        val credentialFormat = OpenId4VciClient
             .selectSupportedCredentialFormat(
                 OpenId4VciClient.RequestOptions(
                     AttributeIndex.resolveSdJwtAttributeType("urn:eudi:pid:1")

@@ -23,6 +23,7 @@ import at.asitplus.wallet.lib.oauth2.OAuth2Client
 import at.asitplus.wallet.lib.oauth2.RequestInfo
 import at.asitplus.wallet.lib.oauth2.SimpleAuthorizationService
 import at.asitplus.wallet.lib.oidvci.BuildDPoPHeader
+import at.asitplus.wallet.lib.oidvci.OpenId4VciClient
 import at.asitplus.wallet.lib.oidvci.OpenId4VciClient.RequestOptions
 import at.asitplus.wallet.lib.oidvci.OpenId4VciServer
 import at.asitplus.wallet.lib.openid.AuthenticationResponseResult
@@ -126,7 +127,7 @@ class SpringBootSecurityIssuingTest {
             statusElement.shouldNotBeNull()
         }
         SdJwtDecoded(SdJwtSigned.parseCatching(serializedCredential).getOrThrow()).apply {
-            reconstructedJsonObject.shouldNotBeNull()
+            reconstructedJsonObject
                 .keys.shouldContain("issuing_authority")
         }
     }
@@ -146,7 +147,7 @@ class SpringBootSecurityIssuingTest {
             statusElement.shouldNotBeNull()
         }
         SdJwtDecoded(SdJwtSigned.parseCatching(serializedCredential).getOrThrow())
-            .reconstructedJsonObject.shouldNotBeNull()
+            .reconstructedJsonObject
     }
 
     @Test
@@ -165,7 +166,7 @@ class SpringBootSecurityIssuingTest {
         }
         SdJwtDecoded(
             SdJwtSigned.parseCatching(serializedCredential).getOrThrow()
-        ).reconstructedJsonObject.shouldNotBeNull()
+        ).reconstructedJsonObject
     }
 
     @Test
@@ -186,10 +187,9 @@ class SpringBootSecurityIssuingTest {
     @WithOAuth2AuthenticationToken
     fun age_iso_ok() = runTest {
         val requestOptions = RequestOptions(isoScheme("eu.europa.ec.av.1"), ISO_MDOC)
-        val client = Client()
         val supportedCredentialConfigurations =
             credentialIssuer.metadata.supportedCredentialConfigurations.shouldNotBeNull()
-        val credentialFormat = client.oid4vciClient
+        val credentialFormat = OpenId4VciClient
             .selectSupportedCredentialFormat(requestOptions, credentialIssuer.metadata)
             .shouldNotBeNull()
         val credentialConfigurationId = supportedCredentialConfigurations.entries
