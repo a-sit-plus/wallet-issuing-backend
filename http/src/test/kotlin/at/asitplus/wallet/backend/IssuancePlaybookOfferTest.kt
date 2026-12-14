@@ -23,7 +23,7 @@ class IssuancePlaybookOfferTest {
     fun `playbook offers use eu-eaa-offer scheme and authorization code for each credential selection`() {
         val initial = mockMvc.get("/").andExpect { request { asyncStarted() } }.andReturn()
         val page = mockMvc.perform(asyncDispatch(initial)).andExpect(status().isOk).andReturn()
-        val tabs = page.modelAndView!!.model["tabs"] as List<IndexController.TabItem>
+        val tabs = (page.modelAndView!!.model["tabs"] as List<*>).map { it as IndexController.TabItem }
 
         val selected = tabs.filter {
             it.title.startsWith("PID ·") || it.title.startsWith("mDL ·")

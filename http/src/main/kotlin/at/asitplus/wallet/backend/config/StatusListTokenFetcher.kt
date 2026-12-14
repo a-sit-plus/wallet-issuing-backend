@@ -22,6 +22,7 @@ import io.ktor.client.request.header
 import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.isSuccess
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.decodeFromByteArray
 import kotlin.time.Clock
 
@@ -34,6 +35,7 @@ class StatusListTokenFetcher(
 ) : StatusListTokenResolver, AutoCloseable {
     override fun close() = httpClient.close()
 
+    @OptIn(ExperimentalSerializationApi::class)
     override suspend fun invoke(statusListUrl: UniformResourceIdentifier): StatusListToken {
         require(java.net.URI(statusListUrl.string).let { it.scheme == "https" && it.host != null }) { "Status list URL must use HTTPS" }
         val response = httpClient.get(statusListUrl.string) {

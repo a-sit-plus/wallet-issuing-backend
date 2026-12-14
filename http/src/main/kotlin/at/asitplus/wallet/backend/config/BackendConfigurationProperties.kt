@@ -12,7 +12,7 @@ import kotlin.time.Duration
 @ConfigurationProperties(prefix = "backend")
 data class BackendConfigurationProperties(
     /** Public URL of this instance, used for several URLs in messages sent to the Wallet. */
-    val publicContext: URL = URL("http://localhost:8080"),
+    val publicContext: URL = URI("http://localhost:8080").toURL(),
     /** Configuration for issued credentials. */
     val credentials: CredentialConfigurationProperties = CredentialConfigurationProperties(),
     /** Key used for signing issued credentials, and fallback for credentials absent from [credentialKeys]. */
